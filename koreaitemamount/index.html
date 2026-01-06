@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>코리아 물품재고관리 - Chicago Order</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>코리아 물품재고관리</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="dashboardBtn">대시보드</button>
+                <button class="btn btn-primary" id="orderListBtn">주문리스트</button>
+                <button class="btn btn-secondary" id="receivingBtn">입고확인</button>
+                <button class="btn btn-secondary" id="historyBtn">이력조회</button>
+                <button class="btn btn-secondary" id="exportBtn">CSV 내보내기</button>
+                <button class="btn btn-secondary" id="importBtn">CSV 가져오기</button>
+            </div>
+        </header>
+
+        <div class="stats-dashboard" id="statsDashboard" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-label">전체 물품</div>
+                <div class="stat-value" id="totalItems">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">재고부족</div>
+                <div class="stat-value stat-danger" id="lowStockCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">총 재고수량</div>
+                <div class="stat-value" id="totalQuantity">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">대기 주문</div>
+                <div class="stat-value" id="pendingOrders">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="물품 검색...">
+            </div>
+            <div class="filter-box">
+                <label>
+                    <input type="checkbox" id="lowStockFilter">
+                    재고부족만 보기
+                </label>
+                <input type="number" id="thresholdInput" placeholder="재고 기준" value="10" min="0">
+            </div>
+        </div>
+
+        <div class="inventory-list" id="inventoryList">
+            <!-- Inventory items will be dynamically generated here -->
+        </div>
+    </div>
+
+    <!-- Order List Modal -->
+    <div class="modal" id="orderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>주문리스트</h2>
+                <button class="close-btn" id="closeOrderModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="order-actions">
+                    <button class="btn btn-primary" id="printOrderBtn">인쇄</button>
+                    <button class="btn btn-secondary" id="exportOrderBtn">문서로 저장</button>
+                </div>
+                <div id="orderListContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receiving Modal -->
+    <div class="modal" id="receivingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>입고확인</h2>
+                <button class="close-btn" id="closeReceivingModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="receivingListContent"></div>
+                <div class="receiving-actions">
+                    <button class="btn btn-primary" id="confirmReceivingBtn">입고확인 완료</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Modal -->
+    <div class="modal" id="dashboardModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>통계 대시보드</h2>
+                <button class="close-btn" id="closeDashboardModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="dashboard-stats">
+                    <div class="stat-card-large">
+                        <div class="stat-label">전체 물품 수</div>
+                        <div class="stat-value-large" id="dashboardTotalItems">0</div>
+                    </div>
+                    <div class="stat-card-large">
+                        <div class="stat-label">재고부족 물품</div>
+                        <div class="stat-value-large stat-danger" id="dashboardLowStock">0</div>
+                    </div>
+                    <div class="stat-card-large">
+                        <div class="stat-label">총 재고수량</div>
+                        <div class="stat-value-large" id="dashboardTotalQty">0</div>
+                    </div>
+                    <div class="stat-card-large">
+                        <div class="stat-label">대기 주문 수</div>
+                        <div class="stat-value-large" id="dashboardPending">0</div>
+                    </div>
+                </div>
+                <div class="dashboard-section">
+                    <h3>재고부족 물품 목록</h3>
+                    <div id="dashboardLowStockList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal" id="historyModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>재고 변동 이력</h2>
+                <button class="close-btn" id="closeHistoryModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="history-filters">
+                    <select id="historyProductFilter" class="form-select">
+                        <option value="">전체 물품</option>
+                    </select>
+                    <select id="historyTypeFilter" class="form-select">
+                        <option value="">전체 유형</option>
+                        <option value="입고">입고</option>
+                        <option value="출고">출고</option>
+                        <option value="수정">수정</option>
+                    </select>
+                </div>
+                <div class="history-list" id="historyListContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CSV Import Modal -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>CSV 가져오기</h2>
+                <button class="close-btn" id="closeImportModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>CSV 파일 선택</label>
+                    <input type="file" id="csvFileInput" accept=".csv" class="file-input">
+                    <small class="form-text">CSV 형식: 물품명,재고수량,주문수량,메모</small>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" id="importCsvBtn">가져오기</button>
+                    <button class="btn btn-secondary" id="cancelImportBtn">취소</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Item Edit Modal -->
+    <div class="modal" id="itemModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="itemModalTitle">물품 수정</h2>
+                <button class="close-btn" id="closeItemModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>물품명</label>
+                    <input type="text" id="itemNameInput" readonly>
+                </div>
+                <div class="form-group">
+                    <label>현재 재고수량</label>
+                    <input type="number" id="itemQuantityInput" min="0">
+                </div>
+                <div class="form-group">
+                    <label>입고/출고</label>
+                    <div class="quantity-adjust">
+                        <button class="btn btn-secondary" id="adjustOutBtn" style="flex: 1;">출고</button>
+                        <input type="number" id="adjustQuantityInput" min="0" value="0" placeholder="수량" style="flex: 2; margin: 0 10px;">
+                        <button class="btn btn-secondary" id="adjustInBtn" style="flex: 1;">입고</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>주문수량</label>
+                    <input type="number" id="itemOrderedInput" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>메모</label>
+                    <textarea id="itemMemoInput" rows="4" placeholder="메모를 입력하세요..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" id="saveItemBtn">저장</button>
+                    <button class="btn btn-secondary" id="cancelItemBtn">취소</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+

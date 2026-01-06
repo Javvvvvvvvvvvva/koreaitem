@@ -1,0 +1,21 @@
+{
+  "name": "korea-inventory-management",
+  "version": "1.0.0",
+  "description": "코리아 물품재고관리 시스템 - Chicago Order",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'No build step required for static site'",
+    "deploy": "vercel --prod",
+    "deploy:preview": "vercel"
+  },
+  "keywords": [
+    "inventory",
+    "management",
+    "korea",
+    "재고관리"
+  ],
+  "author": "",
+  "license": "MIT"
+}
+
